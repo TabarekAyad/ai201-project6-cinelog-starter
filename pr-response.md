@@ -64,5 +64,9 @@ commits are stacked cleanly on top of main's UUID refactor commit
 (`57ec3f9`). Ran `pytest tests/ -v` to confirm all 5 tests still pass after
 the rebase.
 
+## Git Log Screenshot
+
+![git log --oneline](git_log_oneline.png)
+
 ## PR Description
 <!-- Written at the end — feature overview, design decisions, manual testing steps -->
