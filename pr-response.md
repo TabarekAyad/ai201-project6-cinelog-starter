@@ -1,7 +1,7 @@
 # PR Response Doc — CineLog Watchlist Feature
 
 ## AI Usage
-Claude (Claude Code) helped style and format the markdown entries in this PR Response Doc, turning my notes into clean, structured prose.
+Claude (Claude Code) helped style and format the markdown entries in this PR Response Doc, turning my notes into clean, structured prose in formal English. Claude also helped correct Comment 4 after I caught that the reasoning section was arguing against the stated position — the inconsistency was identified and the section was rewritten to align the reasoning with the `public=True` decision.
 
 ## Comment 1 — Rename
 
@@ -44,10 +44,10 @@ CineLog is a community platform — the social layer is the point, not an add-on
 Switch to date-added descending (most recently added first), agreeing with the maintainer's preference.
 
 **Reasoning:**
-A watchlist reflects intent — films a user is actively thinking about watching. The most recently added film is the one most top-of-mind, and surfacing it first matches how users actually interact with the list. No user opens their watchlist thinking "let me find something alphabetically" — they're more likely asking "what did I just add?", maybe to watch or remove. Date-added descending answers that question immediately. Alphabetical order makes more sense for a search results that can be obtained by implementing a filteration feature in the future, to filter by keyword, rating band, genre, etc. The collection feature already sorts by `date_added.desc()` — aligning the watchlist to the same order keeps the experience consistent across both features. When sorting controls are added in the future, letting users choose between ascending and descending by date-added becomes especially valuable: a user who wants to wathc films they've been wanting to watch for a long time can flip to ascending and prioritize the oldest entries that have been sitting on their list the longest.
+A watchlist reflects intent — films a user is actively thinking about watching. The most recently added film is the one most top-of-mind, and surfacing it first matches how users actually interact with the list. No user opens their watchlist thinking "let me find something alphabetically" — they're more likely asking "what did I just add?", maybe to watch or remove. Date-added descending answers that question immediately. Alphabetical order makes more sense for a search results that can be obtained by implementing a filteration feature in the future, to filter by keyword, rating band, genre, etc. The collection feature already sorts by `date_added.desc()` — aligning the watchlist to the same order keeps the experience consistent across both features. When sorting controls are added in the future, letting users choose between ascending and descending by date-added becomes especially valuable: a user who wants to watch films they've been wanting to watch for a long time can flip to ascending and prioritize the oldest entries that have been sitting on their list the longest.
 
 **Engagement with reviewer's point:**
-The maintainer's preference for date-added is well-founded. The original alphabetical sort doesn't reflect how users actually use a list that grows over time. That said, sort order is ultimately a preference that different users may want to control differently — some may prefer alphabetical, others by genre or rating. The right long-term solution is an explicit sort and filter UI: letting the user and profile visitors sort by title (ascending or descending), filter by genre, rating, or visibility, and so on. Date-added descending is the right default for now, with that richer sorting and sfiltering layer as a natural future addition.
+The maintainer's preference for date-added is well-founded. The original alphabetical sort doesn't reflect how users actually use a list that grows over time. That said, sort order is ultimately a preference that different users may want to control differently — some may prefer alphabetical, others by genre or rating. The right long-term solution is an explicit sort and filter UI: letting the user and profile visitors sort by title (ascending or descending), filter by genre, rating, or visibility, and so on. Date-added descending is the right default for now, with that richer sorting and filtering layer as a natural future addition.
 
 ## Comment 6 — Rebase
 **What conflicted:**
@@ -68,4 +68,41 @@ the rebase.
 ![git log --oneline](git_log_oneline.png)
 
 ## PR Description
-<!-- Written at the end — feature overview, design decisions, manual testing steps -->
+
+### What this PR does
+
+Adds a watchlist feature to CineLog — a personal list of films a user wants to watch in the future, separate from their collection of already-watched films.
+
+**New endpoints:**
+- `GET /watchlist/<user_id>` — returns the user's watchlist, sorted by date added (most recently added first)
+- `POST /watchlist/<user_id>/add` — adds a film to the watchlist; requires `film_id` (UUID) in the JSON body
+
+**New model:** `WatchlistEntry` with `user_id`, `film_id`, `date_added`, and `public` fields.
+
+**Guards:** `add_to_watchlist()` raises `FilmNotFoundError` for unknown films and `AlreadyInWatchlistError` for duplicates, following the same pattern as `add_to_collection()`.
+
+---
+
+### Design Decisions
+
+**Visibility default (`public=True`):** Watchlist entries default to public. CineLog is a community platform — sharing is the core value. Defaulting to public means the community aspect works out of the box. It also supports a future premium tier: granular privacy controls (per entry, per list, per profile, follower-only) become a meaningful paid feature when the free tier is public by default. Users who need privacy will be served by those controls, not by flipping the default for everyone.
+
+**Sort order (date-added descending):** `get_watchlist()` returns films sorted by most recently added first. This matches how users actually use a personal queue — the most recently added film is the most top-of-mind. Future sort and filter controls (ascending, by genre, by rating) can be layered on top of this default.
+
+---
+
+### Manual Testing
+
+Seed the database: run `python seed.py` (prints the demo `user_id`), then `python app.py`.
+
+**Get film IDs** — `curl http://127.0.0.1:5000/films` — copy a `film_id` UUID from the response.
+
+**Add a film** — `curl -X POST http://127.0.0.1:5000/watchlist/<user_id>/add -H "Content-Type: application/json" -d '{"film_id": "<film_id>"}'` — expected: 201 with WatchlistEntry JSON.
+
+**View the watchlist** — `curl http://127.0.0.1:5000/watchlist/<user_id>` — expected: 200, newest film first.
+
+**Duplicate guard** — repeat the add request with the same `film_id` — expected: 500 (AlreadyInWatchlistError).
+
+**Nonexistent film** — use `film_id` `00000000-0000-0000-0000-000000000000` — expected: 500 (FilmNotFoundError).
+
+**Test suite** — `pytest tests/ -v` — expected: 5 passed.
