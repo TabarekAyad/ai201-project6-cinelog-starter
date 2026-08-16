@@ -30,14 +30,13 @@ Ran `pytest tests/test_watchlist.py -v` — 1 test collected and passed. Then ra
 
 ## Comment 4 — Default visibility
 **My position:**
-Keep `public=False` as the default.
+Keep `public=True` as the default.
 
 **Reasoning:**
-Even on a community platform, visibility should be the user's conscious choice, not an assumption made on their behalf. CineLog's community value
-comes from users *choosing* to share — not from sharing happening automatically. A user should control which individual films appear on their public watchlist, which lists are visible at all, and whether their profile is open to everyone or only to mutual followers. Defaulting to `public=True` removes that at the moment the entry is created, before the user has had any chance to decide. A film added impulsively might not be something a user wants broadcast immediately. Furthermore, granular privacy controls — hiding a single entry, making an entire list private, restricting visibility to mutual followers, or locking a profile entirely — are natural candidates for a premium tier.
+CineLog is a community platform — the social layer is the point, not an add-on. Defaulting to `public=True` optimizes for that: watchlists are visible, users discover each other's tastes, and the community aspect functions as intended out of the box. It also sets up the right monetization model for the future: if the free tier is public by default, granular privacy controls — hiding a single entry, making an entire list private, restricting visibility to mutual followers, or locking a profile entirely — become a meaningful premium feature. Defaulting to private would give that control away for free and weaken the case for a paid tier.
 
 **Tradeoff acknowledged:**
-Users who join a community platform to share and discover films shouldn't have to opt in to every entry being visible. That's a real cost. The `public` field existing on `WatchlistEntry` also suggests the original designers leaned toward visibility being the norm, with privacy as the exception. However, the premium tier argument cuts both ways: if the free tier defaults to private, users get basic privacy for free, which reduces the incentive to pay for granular controls. The more compelling monetization model is the opposite — default to public for free users, and charge for the ability to restrict visibility per entry, per list, per profile, or to mutual followers only. That's the tradeoff: `public=False` as a default is more respectful of the user, but `public=True` as a default is actually the stronger foundation for a paid privacy tier in the future.
+`public=True` by default is not right for every user. Some users need privacy — they may not want a film they added impulsively to be immediately visible, or they may want to share their list only with people they follow. That's a real and valid concern. The answer isn't to flip the default, but to build the controls: per-entry visibility, per-list visibility, profile privacy, and follower-only access. These belong in a premium tier that respects those users without making the community platform opt-in for everyone by default.
 
 
 ## Comment 5 — Sort order
